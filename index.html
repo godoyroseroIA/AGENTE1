@@ -170,24 +170,86 @@
         const FIREBASE_REST_AUTH_KEY = "evaluaciones_firebase_rest_auth";
 
         const preguntas = [
-            { pregunta: "1. ¿Mejor contraseña?", opciones: [{id:"A",texto:"12345678"},{id:"B",texto:"contraseña2026"},{id:"C",texto:"Cg#89Lm!2x"},{id:"D",texto:"qwerty"}], correcta:"C" },
-            { pregunta: "2. Función de autenticación?", opciones: [{id:"A",texto:"Acelerar acceso"},{id:"B",texto:"Verificar identidad"},{id:"C",texto:"Guardar contraseñas"},{id:"D",texto:"Eliminar virus"}], correcta:"B" },
-            { pregunta: "3. Uso ético de IA?", opciones: [{id:"A",texto:"Copiar sin revisión"},{id:"B",texto:"Generar ideas y analizarlas"},{id:"C",texto:"Presentar como propio"},{id:"D",texto:"Evitar IA"}], correcta:"B" },
-            { pregunta: "4. Elemento NO recomendable en contraseña", opciones: [{id:"A",texto:"Símbolos"},{id:"B",texto:"Letras y números"},{id:"C",texto:"Información personal"},{id:"D",texto:"Más de 8 caracteres"}], correcta:"C" },
-            { pregunta: "5. Estructura básica de web", opciones: [{id:"A",texto:"Texto-Imagen-Video"},{id:"B",texto:"Inicio-Contenido-Navegación"},{id:"C",texto:"Archivo-Carpeta-Sistema"},{id:"D",texto:"Entrada-Proceso-Salida"}], correcta:"B" },
-            { pregunta: "6. Organización de contenido digital", opciones: [{id:"A",texto:"Guardar sin orden"},{id:"B",texto:"Solo imágenes"},{id:"C",texto:"Estructurar clara y lógica"},{id:"D",texto:"Solo texto"}], correcta:"C" },
-            { pregunta: "7. Mejora presentación web", opciones: [{id:"A",texto:"Colores al azar"},{id:"B",texto:"Sin títulos"},{id:"C",texto:"Coherencia visual"},{id:"D",texto:"Todo junto"}], correcta:"C" },
-            { pregunta: "8. Página funcional", opciones: [{id:"A",texto:"Solo texto"},{id:"B",texto:"Sin enlaces"},{id:"C",texto:"Navegación correcta"},{id:"D",texto:"Muchos colores"}], correcta:"C" },
-            { pregunta: "9. Propósito del diseño digital", opciones: [{id:"A",texto:"Decorar"},{id:"B",texto:"Organizar y presentar atractivo"},{id:"C",texto:"Reducir contenido"},{id:"D",texto:"Eliminar imágenes"}], correcta:"B" },
-            { pregunta: "10. Pensamiento crítico frente a IA", opciones: [{id:"A",texto:"Copiar sin analizar"},{id:"B",texto:"Usar sin comprender"},{id:"C",texto:"Evaluar y validar"},{id:"D",texto:"Evitar tecnología"}], correcta:"C" }
+            { pregunta: "1. ¿Cuál es la función principal del sistema operativo?", opciones: [{id:"A",texto:"Crear documentos"},{id:"B",texto:"Administrar los recursos del computador"},{id:"C",texto:"Navegar en internet"},{id:"D",texto:"Diseñar presentaciones"}], correcta:"B" },
+            { pregunta: "2. ¿Qué acción permite organizar mejor la información en el computador?", opciones: [{id:"A",texto:"Guardar todo en el escritorio"},{id:"B",texto:"Crear carpetas con nombres adecuados"},{id:"C",texto:"Eliminar archivos"},{id:"D",texto:"Usar solo una carpeta"}], correcta:"B" },
+            { pregunta: "3. ¿Cuál es la forma correcta de guardar un archivo por primera vez?", opciones: [{id:"A",texto:"Cerrar el programa"},{id:"B",texto:"Usar la opción “Guardar como”"},{id:"C",texto:"Reiniciar el equipo"},{id:"D",texto:"Minimizar la ventana"}], correcta:"B" },
+            { pregunta: "4. ¿Qué combinación permite copiar un archivo o texto?", opciones: [{id:"A",texto:"Ctrl + V"},{id:"B",texto:"Ctrl + X"},{id:"C",texto:"Ctrl + C"},{id:"D",texto:"Ctrl + Z"}], correcta:"C" },
+            { pregunta: "5. ¿Cuál es una característica del procesador de texto?", opciones: [{id:"A",texto:"Crear gráficos estadísticos"},{id:"B",texto:"Escribir y dar formato a documentos"},{id:"C",texto:"Navegar en internet"},{id:"D",texto:"Ejecutar programas"}], correcta:"B" },
+            { pregunta: "6. ¿Qué herramienta permite alinear texto en un documento?", opciones: [{id:"A",texto:"Insertar imagen"},{id:"B",texto:"Alineación de párrafo"},{id:"C",texto:"Guardar archivo"},{id:"D",texto:"Imprimir"}], correcta:"B" },
+            { pregunta: "7. ¿Para qué se utiliza una hoja de cálculo?", opciones: [{id:"A",texto:"Dibujar imágenes"},{id:"B",texto:"Realizar cálculos y organizar datos"},{id:"C",texto:"Ver videos"},{id:"D",texto:"Crear páginas web"}], correcta:"B" },
+            { pregunta: "8. ¿Cuál es un ejemplo de fórmula en una hoja de cálculo?", opciones: [{id:"A",texto:"=A1+B1"},{id:"B",texto:"A1+B1"},{id:"C",texto:"SUMA A1 B1"},{id:"D",texto:"(A1+B1)"}], correcta:"A" },
+            { pregunta: "9. ¿Qué elemento es esencial en una presentación digital?", opciones: [{id:"A",texto:"Solo texto"},{id:"B",texto:"Diapositivas organizadas con títulos y contenido"},{id:"C",texto:"Archivos comprimidos"},{id:"D",texto:"Carpetas"}], correcta:"B" },
+            { pregunta: "10. ¿Qué práctica mejora la calidad de un trabajo digital?", opciones: [{id:"A",texto:"Desordenar la información"},{id:"B",texto:"Usar diferentes tipos de letra sin criterio"},{id:"C",texto:"Mantener orden, claridad y coherencia"},{id:"D",texto:"Copiar información sin revisar"}], correcta:"C" }
         ];
 
         // ==================== CAPA DE DATOS FIREBASE ====================
         const dormir = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
+        function conTimeout(promesa, ms = 7000, mensaje = 'La operación demoró demasiado') {
+            return Promise.race([
+                Promise.resolve(promesa),
+                new Promise((_, reject) => setTimeout(() => reject(new Error(mensaje)), ms))
+            ]);
+        }
+
         function actualizarEstadoConexion(texto) {
             const estado = document.getElementById('connection-status');
             if (estado) estado.innerHTML = texto;
+        }
+
+        function leerBackupLocal() {
+            try {
+                const backupEstudiantes = localStorage.getItem('estudiantes_backup');
+                const backupCalificaciones = localStorage.getItem('calificaciones_backup');
+                return {
+                    estudiantes: backupEstudiantes ? normalizarListaEstudiantes(JSON.parse(backupEstudiantes)) : [],
+                    calificaciones: backupCalificaciones ? normalizarListaCalificaciones(JSON.parse(backupCalificaciones)) : []
+                };
+            } catch (error) {
+                console.warn('No se pudo leer el respaldo local:', error);
+                return { estudiantes: [], calificaciones: [] };
+            }
+        }
+
+        function hayBackupLocal() {
+            const backup = leerBackupLocal();
+            return backup.estudiantes.length > 0 || backup.calificaciones.length > 0;
+        }
+
+        function aplicarBackupLocal(mensaje = '🟡 Usando respaldo local') {
+            const backup = leerBackupLocal();
+            if (!backup.estudiantes.length && !backup.calificaciones.length) return false;
+            estudiantes = backup.estudiantes;
+            calificaciones = backup.calificaciones;
+            datosInicialesCargados = true;
+            actualizarEstadoConexion(mensaje);
+            actualizarSelectores();
+            actualizarPaneles();
+            return true;
+        }
+
+        function esperarSesionInicialFirebase(timeoutMs = 1500) {
+            return new Promise(resolve => {
+                if (!auth) { resolve(null); return; }
+                let resuelto = false;
+                let unsubscribe = () => {};
+                const terminar = (usuario) => {
+                    if (resuelto) return;
+                    resuelto = true;
+                    clearTimeout(timer);
+                    try { unsubscribe(); } catch (_) {}
+                    resolve(usuario || null);
+                };
+                const timer = setTimeout(() => terminar(auth.currentUser || null), timeoutMs);
+                try {
+                    unsubscribe = auth.onAuthStateChanged(
+                        usuario => terminar(usuario),
+                        () => terminar(null)
+                    );
+                } catch (_) {
+                    terminar(auth.currentUser || null);
+                }
+            });
         }
 
         function normalizarCedula(valor) {
@@ -358,24 +420,34 @@
         }
 
         async function fetchJson(url, opciones = {}) {
-            const respuesta = await fetch(url, {
-                cache: 'no-store',
-                ...opciones,
-                headers: {
-                    ...(opciones.headers || {})
+            const timeoutMs = opciones.timeoutMs || 8000;
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            const { timeoutMs: _timeoutMs, headers = {}, ...opcionesFetch } = opciones;
+            try {
+                const respuesta = await fetch(url, {
+                    cache: 'no-store',
+                    ...opcionesFetch,
+                    signal: controller.signal,
+                    headers: { ...headers }
+                });
+                const textoRespuesta = await respuesta.text();
+                let datos = null;
+                if (textoRespuesta) {
+                    try { datos = JSON.parse(textoRespuesta); }
+                    catch (_) { datos = textoRespuesta; }
                 }
-            });
-            const textoRespuesta = await respuesta.text();
-            let datos = null;
-            if (textoRespuesta) {
-                try { datos = JSON.parse(textoRespuesta); }
-                catch (_) { datos = textoRespuesta; }
+                if (!respuesta.ok) {
+                    const mensaje = datos?.error?.message || datos?.error || respuesta.statusText;
+                    throw new Error(`Firebase REST ${respuesta.status}: ${mensaje}`);
+                }
+                return datos;
+            } catch (error) {
+                if (error?.name === 'AbortError') throw new Error('Tiempo agotado al consultar Firebase REST');
+                throw error;
+            } finally {
+                clearTimeout(timer);
             }
-            if (!respuesta.ok) {
-                const mensaje = datos?.error?.message || datos?.error || respuesta.statusText;
-                throw new Error(`Firebase REST ${respuesta.status}: ${mensaje}`);
-            }
-            return datos;
         }
 
         function leerAuthRestGuardada() {
@@ -439,13 +511,17 @@
         async function obtenerFirebaseToken() {
             if (auth?.currentUser) {
                 try {
-                    firebaseIdToken = await auth.currentUser.getIdToken();
+                    firebaseIdToken = await conTimeout(
+                        auth.currentUser.getIdToken(false),
+                        4000,
+                        'Tiempo agotado al obtener token del SDK'
+                    );
                     return firebaseIdToken;
                 } catch (error) {
                     console.warn('No se pudo obtener token del SDK, usando REST si existe:', error);
                 }
             }
-            await autenticarFirebaseRest();
+            await conTimeout(autenticarFirebaseRest(), 7000, 'Tiempo agotado autenticando por REST');
             return firebaseIdToken;
         }
 
@@ -458,42 +534,67 @@
         async function leerValorRutaFirebase(ruta) {
             if (database && auth?.currentUser) {
                 try {
-                    const snapshot = await database.ref(ruta).once('value');
+                    const snapshot = await conTimeout(
+                        database.ref(ruta).once('value'),
+                        4500,
+                        `Tiempo agotado leyendo ${ruta} por SDK`
+                    );
                     return snapshot.val();
                 } catch (sdkError) {
                     console.warn(`Lectura SDK falló en ${ruta}, probando REST:`, sdkError);
                 }
             }
-            return await fetchJson(await firebaseRestUrl(ruta));
+            return await conTimeout(
+                fetchJson(await firebaseRestUrl(ruta), { timeoutMs: 8000 }),
+                9000,
+                `Tiempo agotado leyendo ${ruta} por REST`
+            );
         }
 
         async function guardarValorFirebase(ruta, valor) {
             if (database && auth?.currentUser) {
                 try {
-                    await database.ref(ruta).set(valor);
+                    await conTimeout(
+                        database.ref(ruta).set(valor),
+                        7000,
+                        `Tiempo agotado guardando ${ruta} por SDK`
+                    );
                     return true;
                 } catch (sdkError) {
                     console.warn(`Escritura SDK falló en ${ruta}, probando REST:`, sdkError);
                 }
             }
-            await fetchJson(await firebaseRestUrl(ruta), {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(valor)
-            });
+            await conTimeout(
+                fetchJson(await firebaseRestUrl(ruta), {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(valor),
+                    timeoutMs: 8000
+                }),
+                9000,
+                `Tiempo agotado guardando ${ruta} por REST`
+            );
             return true;
         }
 
         async function borrarValorFirebase(ruta) {
             if (database && auth?.currentUser) {
                 try {
-                    await database.ref(ruta).remove();
+                    await conTimeout(
+                        database.ref(ruta).remove(),
+                        7000,
+                        `Tiempo agotado borrando ${ruta} por SDK`
+                    );
                     return true;
                 } catch (sdkError) {
                     console.warn(`Borrado SDK falló en ${ruta}, probando REST:`, sdkError);
                 }
             }
-            await fetchJson(await firebaseRestUrl(ruta), { method: 'DELETE' });
+            await conTimeout(
+                fetchJson(await firebaseRestUrl(ruta), { method: 'DELETE', timeoutMs: 8000 }),
+                9000,
+                `Tiempo agotado borrando ${ruta} por REST`
+            );
             return true;
         }
 
@@ -507,29 +608,50 @@
                 }
             }));
             const conDatos = lecturas.filter(item => tieneDatos(item.valor));
+            const lecturasOk = lecturas.filter(item => !item.error).length;
+            const lecturasFallidas = lecturas.filter(item => item.error).length;
             return {
                 ruta: conDatos[0]?.ruta || rutas[0],
-                datos: normalizador(conDatos.map(item => item.valor))
+                datos: normalizador(conDatos.map(item => item.valor)),
+                huboDatos: conDatos.length > 0,
+                lecturasOk,
+                lecturasFallidas
             };
         }
 
         async function cargarDatosFirebase() {
             document.getElementById('loading-data')?.classList.remove('hidden');
-            const [datosEstudiantes, datosCalificaciones] = await Promise.all([
-                leerColeccionFirebase(RUTAS_ESTUDIANTES, normalizarListaEstudiantes),
-                leerColeccionFirebase(RUTAS_CALIFICACIONES, normalizarListaCalificaciones)
-            ]);
-            rutaEstudiantes = datosEstudiantes.ruta;
-            rutaCalificaciones = datosCalificaciones.ruta;
-            estudiantes = datosEstudiantes.datos;
-            calificaciones = datosCalificaciones.datos;
-            datosInicialesCargados = true;
-            guardarBackup();
-            actualizarSelectores();
-            actualizarPaneles();
-            document.getElementById('loading-data')?.classList.add('hidden');
-            console.log(`📚 Estudiantes cargados (${rutaEstudiantes}): ${estudiantes.length}`);
-            console.log(`📝 Calificaciones cargadas (${rutaCalificaciones}): ${calificaciones.length}`);
+            try {
+                const [datosEstudiantes, datosCalificaciones] = await Promise.all([
+                    leerColeccionFirebase(RUTAS_ESTUDIANTES, normalizarListaEstudiantes),
+                    leerColeccionFirebase(RUTAS_CALIFICACIONES, normalizarListaCalificaciones)
+                ]);
+                const huboFallas = datosEstudiantes.lecturasFallidas > 0 || datosCalificaciones.lecturasFallidas > 0;
+                const remotoSinDatos = datosEstudiantes.datos.length === 0 && datosCalificaciones.datos.length === 0;
+
+                if (huboFallas && remotoSinDatos && hayBackupLocal()) {
+                    aplicarBackupLocal('🟡 Firebase no respondió; usando respaldo local');
+                    return;
+                }
+
+                rutaEstudiantes = datosEstudiantes.ruta;
+                rutaCalificaciones = datosCalificaciones.ruta;
+                estudiantes = datosEstudiantes.datos;
+                calificaciones = datosCalificaciones.datos;
+                datosInicialesCargados = true;
+
+                // Solo se actualiza el respaldo cuando Firebase respondió correctamente.
+                // Esto evita que una lectura fallida deje la app sin nómina en la siguiente ejecución.
+                if (!huboFallas) guardarBackup();
+
+                actualizarEstadoConexion(huboFallas ? '🟡 Datos cargados parcialmente desde Firebase' : '🟢 Conectado a la nube');
+                actualizarSelectores();
+                actualizarPaneles();
+                console.log(`📚 Estudiantes cargados (${rutaEstudiantes}): ${estudiantes.length}`);
+                console.log(`📝 Calificaciones cargadas (${rutaCalificaciones}): ${calificaciones.length}`);
+            } finally {
+                document.getElementById('loading-data')?.classList.add('hidden');
+            }
         }
 
         function cancelarListenersFirebase() {
@@ -576,10 +698,22 @@
         async function ensureAuth() {
             if (auth?.currentUser && database) {
                 try {
-                    const conectado = await database.ref('.info/connected').once('value');
-                    firebaseIdToken = await auth.currentUser.getIdToken();
+                    firebaseIdToken = await conTimeout(
+                        auth.currentUser.getIdToken(false),
+                        4000,
+                        'Tiempo agotado al obtener token de usuario activo'
+                    );
                     firebaseAuthMode = 'sdk';
-                    actualizarEstadoConexion(conectado.val() ? '🟢 Conectado a la nube' : '🟡 Autenticado, reconectando...');
+                    try {
+                        const conectado = await conTimeout(
+                            database.ref('.info/connected').once('value'),
+                            1200,
+                            'Tiempo agotado verificando conexión Firebase'
+                        );
+                        actualizarEstadoConexion(conectado.val() ? '🟢 Conectado a la nube' : '🟡 Autenticado, reconectando...');
+                    } catch (_) {
+                        actualizarEstadoConexion('🟡 Autenticado; leyendo datos...');
+                    }
                     return true;
                 } catch (e) {
                     console.warn('Token o conexión no disponible, reintentando autenticación...', e);
@@ -587,8 +721,27 @@
             }
             if (auth && database) {
                 try {
-                    await auth.signInAnonymously();
-                    firebaseIdToken = await auth.currentUser.getIdToken();
+                    const usuarioRestaurado = await esperarSesionInicialFirebase(1500);
+                    if (usuarioRestaurado) {
+                        firebaseIdToken = await conTimeout(
+                            usuarioRestaurado.getIdToken(false),
+                            4000,
+                            'Tiempo agotado al obtener token restaurado'
+                        );
+                        firebaseAuthMode = 'sdk-restored';
+                        actualizarEstadoConexion('🟢 Sesión restaurada en Firebase');
+                        return true;
+                    }
+                    await conTimeout(
+                        auth.signInAnonymously(),
+                        5000,
+                        'Tiempo agotado iniciando sesión anónima'
+                    );
+                    firebaseIdToken = await conTimeout(
+                        auth.currentUser.getIdToken(false),
+                        4000,
+                        'Tiempo agotado al obtener token anónimo'
+                    );
                     firebaseAuthMode = 'sdk';
                     actualizarEstadoConexion('🟢 Conectado a la nube');
                     return true;
@@ -597,7 +750,7 @@
                 }
             }
             try {
-                await autenticarFirebaseRest();
+                await conTimeout(autenticarFirebaseRest(), 7000, 'Tiempo agotado autenticando por REST');
                 actualizarEstadoConexion('🟢 Conectado a Firebase');
                 return true;
             } catch (errRest) {
@@ -612,10 +765,10 @@
             document.getElementById('loading-data')?.classList.remove('hidden');
             try {
                 if (typeof firebase !== 'undefined') {
-                    firebase.initializeApp(firebaseConfig);
+                    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
                     auth = firebase.auth();
                     database = firebase.database();
-                    try { await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); }
+                    try { await conTimeout(auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL), 2000, 'No se pudo fijar persistencia'); }
                     catch (errorPersistencia) { console.warn('No se pudo fijar persistencia del SDK:', errorPersistencia); }
                 } else {
                     console.warn('SDK de Firebase no cargado; usando conexión REST.');
@@ -629,7 +782,7 @@
                     database.ref('configuracion/claveDocente').on('value', snap => {
                         if (snap.exists()) CLAVE_DOCENTE = snap.val();
                         else guardarValorFirebase('configuracion/claveDocente', "Uesc2026.*");
-                    });
+                    }, error => console.warn('No se pudo escuchar clave docente:', error));
                 } else {
                     try {
                         const clave = await leerValorRutaFirebase('configuracion/claveDocente');
@@ -642,23 +795,19 @@
             } catch (e) {
                 console.error('Error inicializando Firebase:', e);
                 mostrarErrorConexion();
+            } finally {
+                document.getElementById('loading-data')?.classList.add('hidden');
             }
         }
 
         function mostrarErrorConexion() {
             document.getElementById('loading-data')?.classList.add('hidden');
-            actualizarEstadoConexion('🔴 Sin conexión a Firebase - Modo local');
-            try {
-                const backupEstudiantes = localStorage.getItem('estudiantes_backup');
-                const backupCalificaciones = localStorage.getItem('calificaciones_backup');
-                estudiantes = backupEstudiantes ? normalizarListaEstudiantes(JSON.parse(backupEstudiantes)) : estudiantes;
-                calificaciones = backupCalificaciones ? normalizarListaCalificaciones(JSON.parse(backupCalificaciones)) : calificaciones;
-            } catch (e) {
-                console.warn('No se pudo restaurar el respaldo local:', e);
+            if (!aplicarBackupLocal('🔴 Sin conexión a Firebase - Modo local')) {
+                actualizarEstadoConexion('🔴 Sin conexión a Firebase - Sin respaldo local');
+                datosInicialesCargados = true;
+                actualizarSelectores();
+                actualizarPaneles();
             }
-            datosInicialesCargados = true;
-            actualizarSelectores();
-            actualizarPaneles();
         }
 
         function guardarBackup() {
@@ -863,7 +1012,28 @@
             document.getElementById('detail-modal').classList.remove('hidden');
         }
         function cerrarDetalle() { document.getElementById('detail-modal').classList.add('hidden'); }
-        function forzarRecargaDatos() { location.reload(); }
+        async function forzarRecargaDatos() {
+            actualizarEstadoConexion('🔄 Recargando datos desde Firebase...');
+            document.getElementById('loading-data')?.classList.remove('hidden');
+            datosInicialesCargados = false;
+            try {
+                const authOk = await ensureAuth();
+                if (!authOk) {
+                    mostrarErrorConexion();
+                    alert('No se pudo conectar con Firebase. Se usará el respaldo local si existe.');
+                    return;
+                }
+                await cargarDatosFirebase();
+                if (database && auth?.currentUser) activarListenersFirebase();
+                alert(`Datos recargados: ${estudiantes.length} estudiantes y ${calificaciones.length} calificaciones.`);
+            } catch (error) {
+                console.error('Error al recargar datos:', error);
+                mostrarErrorConexion();
+                alert('La recarga demoró demasiado o falló. Revisa la conexión y las reglas de Firebase.');
+            } finally {
+                document.getElementById('loading-data')?.classList.add('hidden');
+            }
+        }
 
         // ==================== IMPORTACIÓN DE ESTUDIANTES (CORREGIDA) ====================
         function prepararImportacionArchivo(e) {
